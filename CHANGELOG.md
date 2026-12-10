@@ -2,6 +2,13 @@
 All notable changes to the REDCap Watermark for Development Databases will be documented in this file.
 
 
+## [1.1.1] - 2026-12-11
+### Fixed
+ - Users without admin rights couldn't save the project Configure dialog ("You don't have permission to save project settings!"). The framework only lets them save a project value for a Control Center setting when that setting's override permission level is "design users", and REDCap has no screen to set it. The module now sets it for the five appearance settings while **Allow project-level settings to override these defaults** is ticked, and removes it while unticked. It's applied on upgrade, when the Control Center settings are saved, and when an admin opens Control Center > External Modules.
+### Changed
+ - Minimum REDCap version is now 14.6.4 (LTS 15.0.9), the first versions supporting Module Framework version 16. REDCap already applied this minimum, whatever config.json said.
+ - Author institution is now "Hunter Medical Research Institute".
+
 ## [1.1.0] - 2026-10-02
 ### Added
  - System setting **Apply watermark to**: all projects (default) or new projects only. It sits directly under REDCap's built-in "Enable module on all projects by default" checkbox (via the `redcap_module_configuration_settings` hook) and only appears, and only applies, when that box is ticked. "New projects only" records a cut-off when saved; only projects created after it show the watermark. Switching back to "All" or unticking the box clears the cut-off.

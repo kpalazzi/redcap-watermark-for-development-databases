@@ -114,15 +114,18 @@ class WatermarkForDevelopmentDatabases extends AbstractExternalModule {
         }
     }
 
-    // Seed Control Center defaults on first install and on upgrade from v1.0.0, so the
-    // Control Center and project dialogs show real values rather than blanks.
+    // Seed Control Center defaults on first install and on upgrade, so the Control Center
+    // and project dialogs show real values rather than blanks, and let project users save
+    // the appearance settings (see syncOverridePermissions()).
     // config.json "default" values aren't applied reliably by the framework.
     function redcap_module_system_enable($version) {
         $this->seedSystemDefaults();
+        $this->syncOverridePermissions();
     }
 
     function redcap_module_system_change_version($version, $old_version) {
         $this->seedSystemDefaults();
+        $this->syncOverridePermissions();
     }
 
     /**
@@ -139,6 +142,7 @@ class WatermarkForDevelopmentDatabases extends AbstractExternalModule {
 
         try {
             $this->seedSystemDefaults();
+            $this->syncOverridePermissions();
             $this->resetScopeIfNotEnabledOnAll();
         } catch (\Throwable $e) {
             // Never break the Control Center page; missing values still fall back to
@@ -463,6 +467,29 @@ class WatermarkForDevelopmentDatabases extends AbstractExternalModule {
     }
 
     /**
+     * The framework lets a non-admin save a project value for a Control Center setting only
+     * when the system setting "<key>_override-permission-level" is "design" (users who can
+     * configure the module in the project, normally those with Project Design and Setup
+     * rights). Otherwise only admins can, and a non-admin's save fails with "You don't have
+     * permission to save project settings!". REDCap has no screen for this, so the module
+     * sets it from "Allow project-level settings to override these defaults": "design"
+     * while ticked, removed while unticked (projects can't change the appearance then).
+     * Suffix and value as in ExternalModules::OVERRIDE_PERMISSION_LEVEL_* (15.9.3, 17.5.0).
+     */
+    protected function syncOverridePermissions(): void {
+        $allowed = $this->projectOverridesAllowed();
+        foreach (self::APPEARANCE_KEYS as $key) {
+            $levelKey = $key . '_override-permission-level';
+            $current  = $this->getSystemSetting($levelKey);
+            if ($allowed && $current !== 'design') {
+                $this->setSystemSetting($levelKey, 'design');
+            } elseif (!$allowed && $current !== null) {
+                $this->removeSystemSetting($levelKey);
+            }
+        }
+    }
+
+    /**
      * Maintain the "new projects only" cut-off when the system configuration is saved.
      * The framework passes an empty project ID for Control Center (system) saves.
      *
@@ -487,6 +514,7 @@ class WatermarkForDevelopmentDatabases extends AbstractExternalModule {
         }
 
         $this->resetScopeIfNotEnabledOnAll();
+        $this->syncOverridePermissions();
     }
 
     /**

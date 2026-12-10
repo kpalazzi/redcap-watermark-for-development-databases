@@ -914,6 +914,75 @@ class WatermarkForDevelopmentDatabasesTest extends TestCase {
     }
 
     /* ------------------------------------------------------------------
+     * Override permission level (lets non-admins save project values)
+     * ---------------------------------------------------------------- */
+
+    private const APPEARANCE = ['watermark-text', 'watermark-color-picker', 'watermark-color', 'watermark-opacity', 'watermark-font-size'];
+
+    /** The "<key>_override-permission-level" values currently stored, by setting key. */
+    private function permissionLevels(): array {
+        $levels = [];
+        foreach ($this->module->sys as $key => $value) {
+            if (substr($key, -strlen('_override-permission-level')) === '_override-permission-level') {
+                $levels[substr($key, 0, -strlen('_override-permission-level'))] = $value;
+            }
+        }
+        ksort($levels);
+        return $levels;
+    }
+
+    private function allDesign(): array {
+        $levels = array_fill_keys(self::APPEARANCE, 'design');
+        ksort($levels);
+        return $levels;
+    }
+
+    public function testUpgradeLetsDesignUsersSaveAppearance(): void {
+        // v1.1.0 -> v1.1.1 on a site that never saved the box (null = ticked)
+        $this->module->redcap_module_system_change_version('v1.1.1', 'v1.1.0');
+        $this->assertSame($this->allDesign(), $this->permissionLevels(), 'only the five appearance settings, all "design"');
+    }
+
+    public function testInstallLetsDesignUsersSaveAppearance(): void {
+        $this->module->redcap_module_system_enable('v1.1.1');
+        $this->assertSame($this->allDesign(), $this->permissionLevels());
+    }
+
+    public function testNoPermissionWhileOverridesOff(): void {
+        $this->site(['allow-project-override' => false]);
+        $this->module->redcap_module_system_change_version('v1.1.1', 'v1.1.0');
+        $this->assertSame([], $this->permissionLevels());
+    }
+
+    public function testControlCenterSaveFollowsTheBox(): void {
+        $this->site();
+        $this->module->redcap_module_save_configuration('');
+        $this->assertSame($this->allDesign(), $this->permissionLevels(), 'ticked: added');
+
+        $this->module->sys['allow-project-override'] = false;
+        $this->module->redcap_module_save_configuration('');
+        $this->assertSame([], $this->permissionLevels(), 'unticked: removed');
+
+        $this->module->sys['allow-project-override'] = true;
+        $this->module->redcap_module_save_configuration(null);
+        $this->assertSame($this->allDesign(), $this->permissionLevels(), 'ticked again: added back');
+    }
+
+    public function testProjectSaveLeavesPermissionsAlone(): void {
+        $this->site(['allow-project-override' => false]);
+        $this->module->redcap_module_save_configuration(5);
+        $this->assertSame([], $this->permissionLevels());
+    }
+
+    public function testControlCenterModulePageRepairsPermissions(): void {
+        // Covers installs where the upgrade hook didn't run
+        $this->site();
+        $this->module->sys['watermark-opacity_override-permission-level'] = 'superusers';
+        $this->call('seedDefaultsIfControlCenterModulePage', 'manager/control_center.php', null);
+        $this->assertSame($this->allDesign(), $this->permissionLevels());
+    }
+
+    /* ------------------------------------------------------------------
      * CSS output
      * ---------------------------------------------------------------- */
 

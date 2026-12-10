@@ -2,7 +2,7 @@
 A REDCap module to display a watermark on selected pages of a project in Development, to alert users that it is a training or other non-production project. This module is designed to be enabled at the system or project-level where it is needed. It was created to reduce the risk of data entry in training projects that look and behave like the production project.
 
 ## Prerequisites
-- REDCap >= 14.1.6 (needed for Control Center settings that projects can override)
+- REDCap >= 14.6.4 (LTS >= 15.0.9), the first versions supporting Module Framework version 16
 - REDCap Module Framework version 16
 
 ## Easy installation
@@ -10,7 +10,7 @@ A REDCap module to display a watermark on selected pages of a project in Develop
 - Go to **Control Center > External Modules**, enable Watermark for Development Databases.
 
 ## Manual Installation
-- Clone this repo into to `<redcap-root>/modules/watermark_for_develpment_databases_v1.1.0`.
+- Clone this repo into to `<redcap-root>/modules/watermark_for_develpment_databases_v1.1.1`.
 - Go to **Control Center > External Modules**, enable Watermark for Development Databases.
 
 ## Configuration
@@ -20,7 +20,7 @@ Admins set the site-wide values in **Control Center > External Modules > Waterma
 |---|---|---|
 | **Enable module on all projects by default** (REDCap built-in) | Off | Off: the module must be enabled on each project. |
 | ↳ **Apply watermark to** | All projects | Only shown when the box above is ticked. **New projects only** = projects created after this is saved. |
-| **Allow project-level settings to override these defaults** | On | Off: all projects use the site values and non-admins don't see the project Configure button. |
+| **Allow project-level settings to override these defaults** | On | On: users who can configure the module in a project (normally those with Project Design and Setup rights) can change the appearance settings below for that project. Off: all projects use the site values and non-admins don't see the project Configure button. |
 | **Watermark text** | `TEST DATA ONLY` | Blank falls back to the default. Projects need at least the minimum number of letters or digits (see below). |
 | **Watermark colour** | `#F26600` (orange) | Colour picker. Transparency in the picker is ignored; use opacity instead. |
 | **Colour code** | blank | Optional; overrides the picker. Hex (`#F26600`, `#C00`) or `rgb(242,102,0)`. Typing a code updates the picker, and choosing in the picker fills in the code. |

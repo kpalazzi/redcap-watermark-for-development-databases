@@ -6,13 +6,13 @@
     "framework-version": 16,
     "enable-every-page-hooks-on-system-pages": true,
     "compatibility": {
-        "redcap-version-min": "14.1.6"
+        "redcap-version-min": "14.6.4"
     },
     "authors": [
         {
             "name": "Kerrin Palazzi",
             "email": "kerrin.palazzi@hmri.org.au",
-            "institution": "HMRI"
+            "institution": "Hunter Medical Research Institute"
         }
     ],
     "system-settings": [
